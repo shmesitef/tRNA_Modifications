@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>tRNA-Q Brain Health Simulation</title>
+    <style>
+        /* CSS for simple styling */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1, h2 {
+            color: #333;
+        }
+
+        #controls {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        #visuals {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 80%;
+            max-width: 600px;
+        }
+
+        .pool-container {
+            border: 1px solid #ccc;
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .pool-bar {
+            height: 30px;
+            background-color: blue; /* BH4 color */
+            transition: width 0.3s ease-out; /* smooth animation */
+            border-radius: 4px;
+        }
+
+        #bh2Oxidation {
+            background-color: orange; /* BH2 color */
+            transition: opacity 0.3s ease-out; /* smooth animation */
+        }
+
+        #brainStatus {
+            border: 1px solid #ccc;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        #healthySynapse, #diseaseNeuron {
+            transition: opacity 0.5s ease-out, display 0.5s ease-out; /* smooth animation for show/hide */
+        }
+
+        /* Initial state - neither or specific one visible */
+        #healthySynapse { opacity: 1; display: block;}
+        #diseaseNeuron { opacity: 0; display: none;}
+
+        #diseaseText {
+          font-weight: bold;
+          color: red;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>tRNA-Q & Brain Health Sim</h1>
+
+    <div id="controls">
+        <label for="qSlider">Queuosine (Q) Level:</label><br>
+        <input type="range" id="qSlider" min="0" max="100" value="80" style="width: 300px;">
+        <p>Current Q Value: <span id="qValueDisplay">80</span></p>
+    </div>
+
+    <div id="visuals">
+        <div class="pool-container">
+            <h2>BH4 Pathway Status</h2>
+            <p>BH4 (Tetrahydrobiopterin) Pool:</p>
+            <div class="pool-bar" id="bh4Pool" style="width: 80%;"></div>
+            <p>BH2 (Dihydrobiopterin) Oxidation:</p>
+            <div class="pool-bar" id="bh2Oxidation" style="width: 100%; opacity: 0.2;"></div>
+        </div>
+
+        <div id="brainStatus">
+            <h2>Brain Function Outlook</h2>
+            <div id="healthySynapse">
+                <div style="font-size: 3em; margin-bottom: 10px;">🧠 ✨</div>
+                <p>Status: <span style="font-weight: bold; color: green;">Optimal Function</span></p>
+                <p>Robust Dopamine & Serotonin flow</p>
+            </div>
+            <div id="diseaseNeuron">
+                <div style="font-size: 3em; margin-bottom: 10px; opacity: 0.5;">🥀</div>
+                <p>Status: <span id="diseaseText">Risk: Neurodegeneration</span></p>
+                <p>Faded neurotransmitters, neuronal damage</p>
+                <p style="font-size: 0.9em; color: darkred;">(Cognitive Decline, Alzheimer's, Parkinson's)</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript for interactivity
+        const slider = document.getElementById('qSlider');
+        const qDisplay = document.getElementById('qValueDisplay');
+        const bh4Pool = document.getElementById('bh4Pool');
+        const bh2Oxidation = document.getElementById('bh2Oxidation');
+        const healthySynapse = document.getElementById('healthySynapse');
+        const diseaseNeuron = document.getElementById('diseaseNeuron');
+
+        // Initial update based on slider value
+        updateSimulation(slider.value);
+
+        // Update when slider moves
+        slider.addEventListener('input', function() {
+            updateSimulation(this.value);
+        });
+
+        function updateSimulation(qValue) {
+            // 1. Update text value
+            qDisplay.textContent = qValue;
+
+            // 2. BH4 / BH2 Logic (from Blueprint)
+            // BH4 proportional to Q, BH2 inversely proportional
+            bh4Pool.style.width = qValue + '%';
+            bh2Oxidation.style.opacity = (100 - qValue) / 100; // Opacity 1 (full) when Q is 0, Opacity 0 when Q is 100
+
+            // 3. Brain Status Show/Hide Logic
+            // Show synapse above 80, neuron below 40, fade in between
+            if (qValue < 40) {
+              healthySynapse.style.opacity = 0;
+              healthySynapse.style.display = 'none';
+              diseaseNeuron.style.display = 'block';
+              diseaseNeuron.style.opacity = 1;
+            } else if (qValue > 80) {
+              healthySynapse.style.display = 'block';
+              healthySynapse.style.opacity = 1;
+              diseaseNeuron.style.opacity = 0;
+              diseaseNeuron.style.display = 'none';
+            } else {
+              // Intermediate state: fading opacities, maybe show neither clearly, or just fade both
+              const fadeRatio = (qValue - 40) / (80 - 40); // 0 at 40, 1 at 80
+              healthySynapse.style.display = 'block';
+              healthySynapse.style.opacity = fadeRatio;
+              diseaseNeuron.style.display = 'block';
+              diseaseNeuron.style.opacity = 1 - fadeRatio;
+            }
+        }
+    </script>
+</body>
+</html>
